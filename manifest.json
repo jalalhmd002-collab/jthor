@@ -1,0 +1,27 @@
+{
+  "name": "مركز جذور التعليمي",
+  "short_name": "مركز جذور",
+  "description": "أرشيف الدروس والإنجازات وبوابة الطلاب والمدرسين لمركز جذور التعليمي",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#8B1E24",
+  "background_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

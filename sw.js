@@ -1,8 +1,9 @@
-const CACHE_NAME = 'jothoor-cache-v2';
+const CACHE_NAME = 'jothoor-cache-v3';
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
+  './manifest.json',
   './style.css',
   './js/firebase-config.js',
   './js/portal.js',
@@ -35,21 +36,29 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Bypass service worker for all cross-origin requests (Firebase, Google Drive, CDNs, etc.)
   if (url.origin !== self.location.origin) return;
 
+  // Network-first strategy for same-origin app assets
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, responseClone);
+          });
         }
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(request, responseClone);
-        });
         return response;
-      });
-    })
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
   );
 });
