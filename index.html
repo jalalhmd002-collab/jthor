@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز جذور التعليمي | أرشيف الدروس والإنجازات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8B1E24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مركز جذور التعليمي" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS (XLSX) for Excel & CSV Student ID Import -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- Google Fonts: Cairo (Unified Font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="font-sans antialiased selection:bg-editorial selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-ink text-stone-200 text-xs sm:text-sm py-2 px-4 border-b border-stone-700">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span id="currentDateDisplay" class="flex items-center gap-1.5 text-stone-300">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>06/12/2026</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border border-stone-700 bg-stone-800 text-stone-100 hover:bg-stone-700 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-gold" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span id="langToggleLabel">English</span>
+        </button>
+        <button id="darkModeToggleBtn" type="button" onclick="toggleDarkMode()" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-700 bg-stone-800 text-stone-100 hover:bg-stone-700 transition cursor-pointer" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي">
+          <span id="darkModeIcon" class="inline-flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-gold" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+        </button>
+        <button id="adminLogoutBtn" type="button" onclick="handleAdminLogout()" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border border-red-900/60 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span data-i18n="logoutBtn">تسجيل خروج</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Newspaper Masthead (Header) -->
+  <header class="bg-white border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-6 newspaper-border pb-6">
+        
+        <!-- Right Side Info -->
+        <div class="text-center md:text-start order-2 md:order-1">
+          <p class="text-sm text-stone-600 leading-snug">
+            <span class="block" data-i18n="platformSubLine1">يجمعنا العلم</span>
+            <span class="block" data-i18n="platformSubLine2">وتخلّده الكلمة والصورة</span>
+          </p>
+        </div>
+
+        <!-- Center Masthead Title -->
+        <div id="mastheadLogoBlock" onclick="handleLogoSecretClick()" style="touch-action: manipulation;" class="text-center order-1 md:order-2 md:justify-self-center select-none cursor-default">
+          <img id="headerLogoBadge" alt="مركز جذور التعليمي" class="hidden w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shadow-sm border border-stone-200 mx-auto mb-2" />
+          <div class="inline-flex items-center justify-center gap-2 text-gold text-sm font-bold mb-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-gold" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span data-i18n="foundedLegacy">تأسس لحفظ مسيرة مركز جذور التعليمي</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-gold" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight" style="font-family: 'GE SS TV Bold', 'GE SS Two', 'Cairo', sans-serif; font-weight: 700;" data-i18n="familyTitle">
+            مركز جذور التعليمي
+          </h1>
+        </div>
+
+        <!-- Left Side Spacer for Balanced 3-Col Masthead -->
+        <div class="order-3 hidden md:block"></div>
+      </div>
+
+      <!-- Breaking News / Latest Celebrations Ticker -->
+      <div class="mt-4 bg-stone-100 rounded-xl border border-stone-200 flex items-center overflow-hidden">
+        <div class="bg-editorial text-white font-bold px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 shrink-0 z-10 shadow">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span data-i18n="latestEventsBadge">أحدث المناسبات</span>
+        </div>
+        <div class="ticker-wrap py-2 px-4 w-full text-[0.95rem] font-medium text-ink" id="newsTicker">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation & Filter Bar -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <!-- Unified Responsive Search Bar -->
+      <div class="flex items-center justify-center md:justify-end">
+        <div class="relative w-full md:w-80 lg:w-96">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input 
+            type="text" 
+            id="searchInput" 
+            oninput="handleSearch()"
+            placeholder="ابحث بالاسم أو الحدث..." data-i18n-placeholder="searchPlaceholder" 
+            class="w-full bg-stone-100 border border-stone-200 rounded-xl pr-9 pl-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-editorial focus:bg-white transition"
+          />
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    
+    <!-- Featured Hero Section -->
+    <section id="featuredSection" class="mb-10">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- Main Newspaper Layout: News Feed (Left/Main) + Sidebar (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- News Articles Grid (8 Columns) -->
+      <div class="lg:col-span-8">
+        <div class="flex items-center justify-between border-b-2 border-ink pb-2 mb-6">
+          <h2 class="font-sans text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-editorial rounded-sm inline-block"></span>
+            <span id="feedHeading">أحدث الدروس والأخبار التعليمية</span>
+          </h2>
+          <span id="articlesCount" class="text-xs font-bold bg-stone-200 text-stone-700 px-3 py-1 rounded-full">
+            0 خبر
+          </span>
+        </div>
+
+        <!-- Articles Container -->
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Load More Button -->
+        <div id="loadMoreContainer" class="hidden mt-8 flex justify-center">
+          <button onclick="loadMoreNews()" class="bg-white hover:bg-stone-100 text-ink border border-stone-300 font-bold px-6 py-3 rounded-xl shadow-sm hover:shadow transition flex items-center gap-2 text-sm cursor-pointer">
+            <span data-i18n="loadMore">عرض المزيد</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-editorial" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-12 text-center">
+          <div class="w-16 h-16 bg-stone-100 text-stone-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-8 h-8" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          </div>
+          <h3 class="font-bold text-lg text-ink mb-1" data-i18n="emptyTitle">لا توجد أخبار مطابقة لبحثك</h3>
+          <p class="text-sm text-stone-500 mb-4" data-i18n="emptySub">جرب تغيير كلمات البحث أو اختيار تصنيف آخر، أو أضف خبراً جديداً للأرشيف.</p>
+          <button onclick="resetFilters()" class="bg-ink text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-stone-800 transition" data-i18n="showAllNews">
+            عرض جميع الأخبار
+          </button>
+        </div>
+      </div>
+
+      <!-- Editorial Sidebar (4 Columns) -->
+      <aside class="lg:col-span-4 space-y-6">
+
+        <!-- 1. Archive Statistics Widget -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <h3 class="font-sans text-xl font-bold text-ink border-b border-stone-200 pb-3 mb-4 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-5 h-5 text-gold" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>
+            <span data-i18n="statsHeading">إحصائيات مركز جذور التعليمي</span>
+          </h3>
+          <div class="grid grid-cols-2 gap-3" id="statsWidget">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 2. Dynamic Spotlight Card: مختارات من جذور -->
+        <div id="spotlightWidget" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden min-h-[345px] flex flex-col">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- 3. Upcoming Family Milestones / Reminders -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+            <h3 class="font-sans text-xl font-bold text-ink flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-5 h-5 text-editorial" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+              <span data-i18n="upcomingHeading">مناسبات قادمة</span>
+            </h3>
+            <button id="sidebarAddMilestoneBtn" onclick="openMilestoneModal()" class="hidden text-xs font-bold text-editorial hover:underline cursor-pointer">
+              <span data-i18n="addReminder">+ أضف تذكير</span>
+            </button>
+          </div>
+          <ul id="milestonesList" class="space-y-3">
+            <!-- Populated via JS -->
+          </ul>
+        </div>
+
+        <!-- 4. Quick Publish Promo Card (Admin Mode Only) -->
+        <div id="sidebarPromoCard" class="hidden bg-gradient-to-br from-editorial to-red-950 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+          <div class="relative z-10">
+            <h3 class="font-sans text-2xl font-bold mb-2" data-i18n="promoTitle">هل لديك درس أو إنجاز تعليمي؟</h3>
+            <p class="text-red-100 text-sm leading-relaxed mb-4" data-i18n="promoDesc">
+              شارك الدروس والشروحات، قصص التفوق، المراجع المفيدة، أو أخبار طلاب جذور لتبقى مرجعاً للجميع.
+            </p>
+            <button onclick="openPublishModal()" class="w-full bg-white text-editorial hover:bg-stone-100 font-bold py-2.5 px-4 rounded-xl transition text-sm shadow">
+              <span data-i18n="promoBtn">+ إضافة محتوى تعليمي الآن</span>
+            </button>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-28 h-28 absolute -bottom-4 -left-4 text-white/10 rotate-12 pointer-events-none" aria-hidden="true"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-stone-400 mt-16 border-t-4 border-editorial">
+    <div class="max-w-7xl mx-auto px-4 py-10">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-stone-800 pb-6 mb-6">
+        <div class="text-center md:text-right">
+          <h2 class="font-sans text-2xl font-bold text-white" data-i18n="familyTitle">مركز جذور التعليمي</h2>
+          <p class="text-xs text-stone-400 mt-1" data-i18n="footerDesc">أرشيف رقمي يحفظ الدروس والإنجازات والمعرفة للأجيال القادمة.</p>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <button id="footerPublishBtn" type="button" onclick="openPublishModal()" class="hidden hover:text-white transition cursor-pointer" data-i18n="footerPublish">نشر خبر</button>
+          <button id="footerStudentsBtn" type="button" onclick="openStudentsModal()" class="hidden hover:text-white transition cursor-pointer" data-i18n="manageRegistryBtn">سجل الطلاب والمدرسين</button>
+          <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-white transition cursor-pointer"><span data-i18n="backToTop">العودة للأعلى ↑</span></button>
+        </div>
+      </div>
+      <p class="text-center text-xs text-stone-500">
+        <span data-i18n="copyright">جميع الحقوق محفوظة لطلاب ومعلمي مركز جذور التعليمي © 2026</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: READ FULL ARTICLE & CONGRATULATIONS (قراءة الخبر) -->
+  <!-- ========================================================= -->
+  <div id="articleModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden border border-stone-200 relative my-2 flex flex-col">
+        
+        <!-- Sticky Top Modal Bar -->
+        <div id="articleModalTopBar" class="sticky top-0 z-20 bg-[#1a1a1a] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-stone-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="modalCategory" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-editorial text-white shrink-0">تصنيف</span>
+            <span id="modalDate" dir="ltr" class="text-xs text-stone-300 font-mono tabular-nums truncate">التاريخ</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="modalEditBtn" onclick="openModalArticleEdit()" class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition items-center gap-1 cursor-pointer" title="تعديل">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+              <span data-i18n="editBtn">تعديل</span>
+            </button>
+            <button id="modalPinBtn" onclick="toggleFeaturedCurrent()" class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition items-center gap-1 cursor-pointer" title="تثبيت">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-gold" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>تثبيت</span>
+            </button>
+            <button id="modalDeleteBtn" onclick="requestDeleteCurrent()" class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-red-600 text-red-200 hover:text-white border border-red-400/30 transition cursor-pointer" title="حذف الخبر" aria-label="حذف الخبر">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            </button>
+            <button onclick="closeArticleModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <span data-i18n="closeBtn">إغلاق</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Article Body -->
+        <div class="overflow-y-auto flex-1">
+        <div id="modalEditBody" class="hidden p-4 sm:p-6"></div>
+        <div id="modalViewBody" class="p-5 sm:p-8">
+          <h2 id="modalTitle" class="font-sans text-2xl sm:text-4xl font-bold text-ink leading-snug mb-4">
+            عنوان الخبر
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-stone-500 mb-6 pb-4 border-b border-stone-100">
+            <span class="flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-editorial" aria-hidden="true"><path d="M11.5 15H7a4 4 0 0 0-4 4v2"/><path d="M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><circle cx="10" cy="7" r="4"/></svg>
+              <span>بقلم: <strong id="modalAuthor" class="text-ink">اسم الكاتب</strong></span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="modalLocation">المكان</span>
+            </span>
+          </div>
+
+          <!-- Article Image & Gallery -->
+          <div id="modalImageWrapper" class="rounded-2xl overflow-hidden mb-3 bg-stone-100 border border-stone-200 flex items-center justify-center">
+            <img id="modalImage" src="" alt="صورة المناسبة" style="width: 100%; height: auto; max-height: 75vh; object-fit: contain;" class="block" onerror="this.src='https://placehold.co/800x450/8B1E24/FFFFFF?text=مركز+جذور+التعليمي'">
+          </div>
+          <div id="modalGalleryGrid" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-6">
+            <!-- Populated via JS when article has multiple photos -->
+          </div>
+
+          <!-- Embedded Video Player (YouTube / Facebook) -->
+          <div id="modalVideoContainer" class="hidden mb-6"></div>
+
+          <!-- Full Story Content -->
+          <div id="modalContent" class="text-stone-800 text-base sm:text-lg leading-loose whitespace-pre-line mb-8 font-normal">
+          </div>
+
+          <!-- Reactions & Share Bar -->
+          <div class="bg-paper border border-stone-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+              <button onclick="likeCurrentArticle()" class="bg-editorial hover:bg-red-900 text-white font-bold px-4 py-2 rounded-xl transition flex items-center gap-2 text-sm shadow-sm active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span data-i18n="likeBtn">مبارك / أعجبني</span>
+                <span id="modalLikesCount" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
+              </button>
+              <button onclick="copyArticleText()" class="bg-white hover:bg-stone-100 border border-stone-300 text-ink font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+                <span data-i18n="copyBtn">نسخ الخبر للمشاركة</span>
+              </button>
+            </div>
+            <span class="text-xs text-stone-500">شارك الطلاب والمعلمين تعليقك وتشجيعك بالأسفل</span>
+          </div>
+
+          <!-- Comments / Congratulations Section -->
+          <div>
+            <h3 class="font-sans text-xl font-bold text-ink mb-4 flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-5 h-5 text-editorial" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>
+              <span>سجل التهاني والتعليقات (<span id="modalCommentsCount">0</span>)</span>
+            </h3>
+
+            <!-- Add Comment Form -->
+            <form onsubmit="submitComment(event)" class="bg-stone-50 border border-stone-200 rounded-2xl p-4 mb-6 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input 
+                  type="text" 
+                  id="commentAuthorInput" 
+                  required 
+                  placeholder="اسمك الكريم (مثال: أبو أحمد)" 
+                  class="bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-editorial"
+                />
+                <input 
+                  type="text" 
+                  id="commentTextInput" 
+                  required 
+                  placeholder="اكتب تهنئتك أو تعليقك للعائلة..." 
+                  class="sm:col-span-2 bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-editorial"
+                />
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="bg-ink hover:bg-stone-800 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm transition">
+                  إرسال التهنئة
+                </button>
+              </div>
+            </form>
+
+            <!-- Comments List -->
+            <div id="modalCommentsList" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: PUBLISH NEW EVENT / NEWS (نشر خبر أو مناسبة)     -->
+  <!-- ========================================================= -->
+  <div id="publishModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden border border-stone-200 my-2 flex flex-col">
+        
+        <!-- Sticky Top Header -->
+        <div class="sticky top-0 z-20 bg-[#1a1a1a] text-white px-4 py-3 flex items-center justify-between shrink-0 border-b border-stone-800">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+            <h2 class="font-sans text-base sm:text-lg font-bold" data-i18n="pubModalTitle">نشر خبر أو مناسبة جديدة</h2>
+          </div>
+          <button type="button" onclick="closePublishModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+
+        <!-- Compact POS-Inspired Form -->
+        <form onsubmit="handlePublishSubmit(event)" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
+          
+          <!-- Row 1: Title + Category -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">عنوان الخبر أو المناسبة *</label>
+              <input 
+                type="text" 
+                id="pubTitle" 
+                required 
+                placeholder="مثال: حفل تخرج أو درس جديد" 
+                class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">تصنيف المناسبة *</label>
+              <select id="pubCategory" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial">
+                <option value="دروس وشروحات">دروس وشروحات</option>
+                <option value="إنجازات">إنجازات</option>
+                <option value="أخبار وإعلانات تعليمية">أخبار وإعلانات تعليمية</option>
+                <option value="مكتبة ومراجع">مكتبة ومراجع</option>
+                <option value="طلاب جذور">طلاب جذور</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Date (English numerals) + Author -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">تاريخ الحدث *</label>
+              <input 
+                type="date" 
+                id="pubDate" 
+                lang="en"
+                dir="ltr"
+                required 
+                class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-editorial"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">اسم الناشر / المراسل *</label>
+              <input 
+                type="text" 
+                id="pubAuthor" 
+                required 
+                placeholder="مثال: خالد العلي" 
+                class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial"
+              />
+            </div>
+          </div>
+
+          <!-- Row 3: Location + News Photos Uploader -->
+          <div class="grid grid-cols-2 gap-2 items-start">
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">المكان</label>
+              <input 
+                type="text" 
+                id="pubLocation" 
+                placeholder="مثال: قاعة المركز" 
+                class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold text-stone-600">صور الخبر (حتى 6 صور)</label>
+                <span id="pubPhotosCounter" class="text-[10px] font-bold text-editorial">0 / 6 صور</span>
+              </div>
+              <input
+                type="file"
+                id="pubImageFile"
+                accept="image/*"
+                multiple
+                onchange="handlePublishImageUpload(event)"
+                class="hidden"
+              />
+              <button
+                type="button"
+                onclick="document.getElementById('pubImageFile').click()"
+                class="w-full bg-stone-50 hover:bg-stone-100 text-ink border border-stone-300 font-bold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>رفع صور (حتى 6)</span>
+              </button>
+            </div>
+          </div>
+          <div id="pubImagesPreviewGrid" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+
+          <!-- Row 4: Video/File URL + Video Thumbnail Uploader -->
+          <div class="grid grid-cols-2 gap-2 items-start">
+            <div>
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">رابط فيديو أو ملف</label>
+              <input
+                type="url"
+                id="pubVideoUrl"
+                placeholder="YouTube / Facebook / Google Drive"
+                class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial"
+              />
+            </div>
+            <div id="pubVideoCoverWrap">
+              <label class="block text-[11px] font-bold text-stone-600 mb-1">صورة غلاف للفيديو (اختياري)</label>
+              <input type="file" id="pubVideoCoverFile" accept="image/*" onchange="handlePublishVideoCoverUpload(event)" class="hidden" />
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="document.getElementById('pubVideoCoverFile').click()" class="flex-1 bg-stone-50 hover:bg-stone-100 text-ink border border-stone-300 font-bold px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                  <span>رفع غلاف</span>
+                </button>
+                <div id="pubVideoCoverPreviewBox" class="hidden relative rounded-lg overflow-hidden border border-stone-200 w-12 h-8 bg-stone-100 shrink-0">
+                  <img id="pubVideoCoverPreview" src="" alt="غلاف الفيديو" class="w-full h-full object-cover" />
+                  <button type="button" onclick="clearPublishVideoCover()" class="absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-ink/80 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer" title="إزالة">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-stone-600 mb-1">تفاصيل الخبر والقصة *</label>
+            <textarea 
+              id="pubContent" 
+              rows="3" 
+              required 
+              placeholder="اكتب تفاصيل الحدث، أسماء الحضور، وأجمل اللحظات لتبقى موثقة في الأرشيف..." 
+              class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-editorial"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center gap-2 bg-stone-50 px-3 py-2 rounded-lg border border-stone-200">
+            <input type="checkbox" id="pubFeatured" class="w-4 h-4 accent-editorial rounded">
+            <label for="pubFeatured" class="text-xs font-semibold text-ink cursor-pointer">
+              تعيين كـ "الخبر الرئيسي" في أعلى الصفحة الأولى
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+            <button type="button" onclick="closePublishModal()" class="px-4 py-1.5 rounded-lg border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100 transition cursor-pointer" data-i18n="closeBtn">
+              إغلاق
+            </button>
+            <button type="submit" class="bg-editorial hover:bg-red-900 text-white font-bold px-5 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+              <span>نشر في الصحيفة</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: ADD UPCOMING MILESTONE (إضافة مناسبة قادمة)      -->
+  <!-- ========================================================= -->
+  <div id="milestoneModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-stone-200">
+        <div class="bg-ink text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="font-sans text-lg font-bold">إضافة تذكير بمناسبة قادمة</h3>
+          <button onclick="closeMilestoneModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+        <form onsubmit="handleMilestoneSubmit(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-ink mb-1">اسم المناسبة *</label>
+            <input type="text" id="msTitle" required placeholder="مثال: اللقاء السنوي للعائلة" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-ink mb-1">التاريخ المتوقع *</label>
+            <input type="text" id="msDate" required placeholder="مثال: 15/01/2027" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 text-sm">
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeMilestoneModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-bold">إلغاء</button>
+            <button type="submit" class="bg-editorial text-white px-5 py-2 rounded-xl text-sm font-bold">حفظ التذكير</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: STUDY ATTACHMENTS (المرفقات الدراسية)             -->
+  <!-- ========================================================= -->
+  <div id="attachmentsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden border border-stone-200 my-2 flex flex-col">
+        
+        <!-- Sticky Top Header -->
+        <div class="sticky top-0 z-20 bg-ink text-white px-4 sm:px-5 py-3.5 flex items-center justify-between shrink-0 border-b border-stone-800">
+          <h3 class="font-sans text-base sm:text-lg font-bold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+            <span data-i18n="studyAttachmentsTitle">المرفقات الدراسية</span>
+          </h3>
+          <button onclick="closeAttachmentsModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+
+          <!-- Admin & Verified Teacher Add/Edit Form -->
+          <div id="attAdminFormWrap" class="hidden bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h4 class="text-xs font-bold text-editorial flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span id="attFormHeadingText" data-i18n="addAttachmentHeading">إضافة مرفق دراسي جديد (Google Drive)</span>
+              </h4>
+              <button type="button" id="attCancelEditBtn" onclick="cancelAttachmentEdit()" class="hidden text-[11px] font-bold text-stone-600 hover:text-ink bg-white border border-stone-300 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3 h-3" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                <span data-i18n="attCancelBtn">إلغاء التعديل</span>
+              </button>
+            </div>
+            <form onsubmit="handleAddAttachment(event)" class="space-y-2">
+              <input type="hidden" id="attEditId" value="" />
+              <!-- Row 1: Type + Grade -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="attTypeLabel">النوع *</label>
+                  <select id="attTypeInput" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial">
+                    <option value="lesson" data-i18n="attTypeLesson">درس / ملخص</option>
+                    <option value="exam" data-i18n="attTypeExam">اختبار إلكتروني</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="attGradeLabel">اسم الصف *</label>
+                  <select id="attGradeInput" required class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial">
+                    <option value="">اختر الصف...</option>
+                    <option value="الأول">الأول</option>
+                    <option value="الثاني">الثاني</option>
+                    <option value="الثالث">الثالث</option>
+                    <option value="الرابع">الرابع</option>
+                    <option value="الخامس">الخامس</option>
+                    <option value="السادس">السادس</option>
+                    <option value="السابع">السابع</option>
+                    <option value="الثامن">الثامن</option>
+                    <option value="التاسع">التاسع</option>
+                    <option value="العاشر">العاشر</option>
+                    <option value="الحادي عشر">الحادي عشر</option>
+                    <option value="الثاني عشر">الثاني عشر</option>
+                  </select>
+                  <select id="attTeacherGradeSelect" class="hidden w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial"></select>
+                </div>
+              </div>
+              <!-- Row 2: Teacher + Description -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="attTeacherLabel">اسم المدرس والمادة *</label>
+                  <input type="text" id="attTeacherInput" readonly required placeholder="مثال: أ. منى - عربي" class="w-full bg-stone-100 text-stone-700 border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-not-allowed focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="attDescLabel">وصف المرفق *</label>
+                  <input type="text" id="attDescInput" required placeholder="مثال: ملخص الوحدة الأولى" data-i18n-placeholder="attDescPlaceholder" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+                </div>
+              </div>
+              <!-- Row 3: URL + Upload File + Inline Add Button -->
+              <div class="flex flex-wrap sm:flex-nowrap items-end gap-2">
+                <div class="flex-1 min-w-[180px]">
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="attDriveUrlLabel">رابط Google Drive أو Forms *</label>
+                  <input type="url" id="attDriveUrlInput" required placeholder="https://drive.google.com/... أو رابط Google Forms" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+                </div>
+                <input type="file" id="attFileUploadInput" class="hidden" onchange="handleAttachmentFileUpload(event)" />
+                <button type="button" id="attUploadFileBtn" onclick="document.getElementById('attFileUploadInput').click()" class="bg-stone-100 hover:bg-stone-200 text-ink border border-stone-300 font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer h-[32px]">
+                  <span id="attUploadBtnSpinner" class="hidden w-3.5 h-3.5 border-2 border-editorial border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
+                  <span id="attUploadBtnLabel">📎 رفع ملف</span>
+                </button>
+                <button type="submit" class="bg-editorial hover:bg-red-900 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer h-[32px]">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  <span id="attSubmitBtnText" data-i18n="attAddBtn">إضافة</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Student Welcome Header -->
+          <div id="studentStarBanner" class="hidden bg-gradient-to-l from-amber-50 via-paper to-gold/15 border border-gold/40 rounded-2xl p-3.5 sm:p-4">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-editorial/10 text-editorial flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-ink truncate" id="studentWelcomeTitle">أهلاً بك يا بطل!</div>
+            </div>
+          </div>
+
+          <!-- Role Context Bar (Student / Teacher / Admin) -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 bg-paper border border-stone-200 rounded-xl px-3.5 py-2.5">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+              <!-- Verified Student Pill -->
+              <div id="attVerifiedStudentBar" class="hidden flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span id="attVerifiedStudentName">الطالب</span>
+                </span>
+                <span id="attVerifiedStudentGrade" class="bg-editorial/10 text-editorial text-xs font-bold px-2.5 py-1 rounded-lg">الصف</span>
+              </div>
+
+              <!-- Verified Teacher Pill -->
+              <div id="attVerifiedTeacherBar" class="hidden flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span id="attVerifiedTeacherName">المدرس</span>
+                </span>
+                <span id="attVerifiedTeacherGradesBadge" class="bg-editorial/10 text-editorial text-xs font-bold px-2.5 py-1 rounded-lg">الصفوف</span>
+              </div>
+
+              <!-- Admin Grade Filter & Quick Registry Manager Button -->
+              <div id="attAdminControlsBar" class="hidden flex-wrap items-center gap-2">
+                <select id="attFilterGrade" onchange="onAdminGradeFilterChange()" class="bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-editorial">
+                  <option value="الكل">كل الصفوف</option>
+                </select>
+                <button id="attModalRegistryBtn" type="button" onclick="openStudentsModal()" class="hidden bg-white hover:bg-stone-100 text-ink border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold items-center gap-1.5 transition cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-editorial" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span data-i18n="manageRegistryBtn">سجل الطلاب والمدرسين</span>
+                </button>
+              </div>
+            </div>
+            <span id="attCountBadge" class="text-[11px] font-bold bg-stone-200 text-stone-700 px-2.5 py-1 rounded-full shrink-0">0 مدرس</span>
+          </div>
+
+          <!-- Teacher Selected Sub-Header with Back to Teachers Button -->
+          <div id="attTeacherDetailBar" class="hidden bg-ink text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-editorial text-white flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div id="attSelectedTeacherTitle" class="text-xs sm:text-sm font-bold truncate">أ. منى - عربي</div>
+                <div id="attSelectedTeacherSub" class="text-[11px] text-stone-300 truncate">الدروس والاختبارات الإلكترونية</div>
+              </div>
+            </div>
+            <button type="button" onclick="backToTeachersGrid()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              <span data-i18n="backToTeachersBtn">العودة للمدرسين</span>
+            </button>
+          </div>
+
+          <!-- Step 1 View (Students & Admin): Teacher / Subject Cards Grid -->
+          <div id="attTeachersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[48vh] overflow-y-auto pl-1">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Step 2 View (Selected Teacher's Lessons & Exams OR Teacher Private Dashboard List) -->
+          <div id="attachmentsList" class="hidden flex-col gap-2 max-h-[46vh] overflow-y-auto pl-1">
+            <!-- Populated via JS -->
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: UNIFIED SMART ID GATE (تحقق الهوية للطالب والمدرس) -->
+  <!-- ========================================================= -->
+  <div id="examVerifyModal" class="fixed inset-0 z-[75] hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-stone-200">
+        <div class="bg-ink text-white px-5 py-3.5 flex items-center justify-between border-b border-stone-800">
+          <h3 class="font-sans text-base sm:text-lg font-bold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="smartGateTitle">بوابة الدخول الذكية (طالب / مدرس)</span>
+          </h3>
+          <button type="button" onclick="closeExamVerifyModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+
+        <form onsubmit="handleExamVerifySubmit(event)" class="p-5 sm:p-6 space-y-4">
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5 space-y-1">
+            <div class="text-[11px] font-bold text-editorial" data-i18n="studyAttachmentsTitle">المرفقات الدراسية</div>
+            <div id="examVerifyTitleDisplay" class="text-sm font-bold text-ink leading-snug" data-i18n="attGateCardTitle">بوابة الدروس والاختبارات الإلكترونية</div>
+            <div id="examVerifyMetaDisplay" class="text-xs text-stone-500" data-i18n="smartGateCardSub">أدخل رقم هويتك للدخول التلقائي كطالب أو كمدرس</div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed" data-i18n="smartGatePrompt">
+            أدخل رقم الهوية المسجل في مركز جذور التعليمي: يتم توجيه الطالب إلى دروس واختبارات صفه، وتوجيه المدرس إلى لوحة إدارة مرفقاته ومتابعة الحضور.
+          </p>
+
+          <!-- Arabic Error Alert if ID not found -->
+          <div id="examVerifyErrorAlert" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold px-3.5 py-3 rounded-xl flex items-start gap-2.5" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-red-600 mt-0.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <span id="examVerifyErrorText">عذراً، رقم الهوية المدخل غير مسجل في سجل الطلاب أو المدرسين بمركز جذور التعليمي. يرجى التأكد من الرقم أو مراجعة الإدارة.</span>
+          </div>
+
+          <div>
+            <label for="examStudentIdInput" class="block text-xs font-bold text-ink mb-1.5" data-i18n="idNumberFieldLabel">رقم الهوية (طالب أو مدرس) *</label>
+            <input
+              type="text"
+              id="examStudentIdInput"
+              inputmode="numeric"
+              dir="ltr"
+              required
+              placeholder="مثال: 405123456"
+              class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-mono tracking-wider text-center font-bold focus:outline-none focus:ring-2 focus:ring-editorial"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+            <button type="button" onclick="closeExamVerifyModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-xs sm:text-sm font-bold hover:bg-stone-100 transition cursor-pointer" data-i18n="closeBtn">إغلاق</button>
+            <button type="submit" id="examVerifySubmitBtn" class="bg-editorial hover:bg-red-900 text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+              <span data-i18n="examVerifySubmitBtn">تحقق وافتح المرفقات</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: ADMIN STUDENTS & TEACHERS REGISTRY MANAGER       -->
+  <!-- ========================================================= -->
+  <div id="studentsManagerModal" class="fixed inset-0 z-[70] hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden border border-stone-200 my-2 flex flex-col">
+        
+        <!-- Sticky Top Header -->
+        <div class="sticky top-0 z-20 bg-ink text-white px-4 sm:px-5 py-3.5 flex items-center justify-between shrink-0 border-b border-stone-800">
+          <h3 class="font-sans text-base sm:text-lg font-bold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span data-i18n="manageRegistryTitle">إدارة سجل الطلاب والمدرسين</span>
+          </h3>
+          <button type="button" onclick="closeStudentsModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+
+        <!-- Registry Tabs: Students vs Teachers -->
+        <div class="bg-stone-100 px-4 sm:px-5 pt-3 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <button type="button" id="registryTabStudentsBtn" onclick="switchRegistryTab('students')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-editorial border-t border-x border-stone-200 -mb-px transition cursor-pointer">
+              <span data-i18n="studentsTabLabel">الطلاب المسجلون</span> (<span id="tabStudentsCount">0</span>)
+            </button>
+            <button type="button" id="registryTabTeachersBtn" onclick="switchRegistryTab('teachers')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition cursor-pointer">
+              <span data-i18n="teachersTabLabel">المدرسون المسجلون</span> (<span id="tabTeachersCount">0</span>)
+            </button>
+            <button type="button" id="registryTabSecurityBtn" onclick="switchRegistryTab('security')" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition cursor-pointer inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-gold" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span data-i18n="adminSecurityTabLabel">إعدادات الإدارة</span>
+            </button>
+          </div>
+          <button type="button" onclick="closeStudentsModal(); openAttachmentsModal();" class="mb-1.5 px-3 py-1.5 rounded-lg bg-editorial hover:bg-red-900 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+            <span data-i18n="studyAttachmentsBtn">المرفقات الدراسية</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: STUDENTS REGISTRY -->
+        <div id="registryStudentsPanel" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+          <div class="space-y-3">
+            <!-- Mobile Toggle: Add Student -->
+            <button type="button" id="mobileAddStudentToggleBtn" onclick="toggleMobileStudentForm(true)" class="mobile-form-toggle-btn w-full bg-editorial hover:bg-red-900 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>+ إضافة طالب</span>
+            </button>
+
+            <!-- Manual Student Entry / Edit -->
+            <div id="studentFormCard" class="mobile-collapsible-form bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-bold text-editorial flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                  <span id="stuFormHeadingText" data-i18n="manualAddStudentHeading">إضافة طالب يدوياً</span>
+                </h4>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="stuCancelEditBtn" onclick="cancelStudentEdit()" class="hidden text-[11px] font-bold text-stone-600 hover:text-ink bg-white border border-stone-300 px-2 py-0.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3 h-3" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    <span data-i18n="attCancelBtn">إلغاء التعديل</span>
+                  </button>
+                  <button type="button" id="stuMobileCloseBtn" onclick="toggleMobileStudentForm(false)" class="mobile-form-close-btn text-[11px] font-bold text-stone-600 hover:text-ink bg-white border border-stone-300 px-2 py-0.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3 h-3" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    <span>إغلاق</span>
+                  </button>
+                </div>
+              </div>
+              <form onsubmit="handleManualStudentSubmit(event)" class="space-y-2">
+                <input type="hidden" id="stuOriginalIdInput" value="" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="studentIdFieldLabel">رقم الهوية *</label>
+                    <input type="text" id="stuIdInput" required dir="ltr" placeholder="405123456" class="w-full bg-white border border-stone-300 rounded-lg px-2 py-1.5 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-editorial" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="studentGradeLabel">الصف *</label>
+                    <select id="stuGradeInput" required class="w-full bg-white border border-stone-300 rounded-lg px-2 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-editorial">
+                      <option value="">اختر الصف...</option>
+                      <option value="الأول">الأول</option>
+                      <option value="الثاني">الثاني</option>
+                      <option value="الثالث">الثالث</option>
+                      <option value="الرابع">الرابع</option>
+                      <option value="الخامس">الخامس</option>
+                      <option value="السادس">السادس</option>
+                      <option value="السابع">السابع</option>
+                      <option value="الثامن">الثامن</option>
+                      <option value="التاسع">التاسع</option>
+                      <option value="العاشر">العاشر</option>
+                      <option value="الحادي عشر">الحادي عشر</option>
+                      <option value="الثاني عشر">الثاني عشر</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex items-end gap-2">
+                  <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="studentNameLabel">اسم الطالب الكامل *</label>
+                    <input type="text" id="stuNameInput" required placeholder="مثال: أحمد محمود العلي" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+                  </div>
+                  <button type="submit" class="bg-editorial hover:bg-red-900 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1 shrink-0 cursor-pointer h-[32px]">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span id="stuSubmitBtnText" data-i18n="attAddBtn">إضافة</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Compact Excel Import & Export Buttons -->
+            <div class="flex items-center gap-2">
+              <input type="file" id="studentsImportFileInput" accept=".xlsx,.xls,.csv" onchange="handleStudentsFileImport(event)" class="hidden" />
+              <button type="button" onclick="document.getElementById('studentsImportFileInput').click()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-xl text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>استيراد Excel</span>
+              </button>
+              <button type="button" onclick="exportStudentsToExcel()" class="flex-1 bg-white hover:bg-stone-100 text-ink border border-stone-300 font-bold px-3 py-2 rounded-xl text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 text-editorial" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>تصدير Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-paper border border-stone-200 rounded-xl px-3 py-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="studentsSearchInput" oninput="renderRegisteredStudentsList()" placeholder="ابحث برقم الهوية أو اسم الطالب أو الصف..." class="w-full bg-white border border-stone-300 rounded-lg pr-8 pl-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+            </div>
+            <span id="studentsTotalBadge" class="text-[11px] font-bold bg-stone-200 text-stone-700 px-2.5 py-1 rounded-full">0 طالب</span>
+          </div>
+
+          <div id="registeredStudentsList" class="flex flex-col gap-2 max-h-[40vh] overflow-y-auto pl-1"></div>
+        </div>
+
+        <!-- TAB 2: TEACHERS REGISTRY -->
+        <div id="registryTeachersPanel" class="hidden p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+          <!-- Mobile Toggle: Add Teacher -->
+          <button type="button" id="mobileAddTeacherToggleBtn" onclick="toggleMobileTeacherForm(true)" class="mobile-form-toggle-btn w-full bg-editorial hover:bg-red-900 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>+ إضافة مدرس</span>
+          </button>
+
+          <div id="teacherFormCard" class="mobile-collapsible-form bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold text-editorial flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span id="tchFormHeadingText" data-i18n="manualAddTeacherHeading">إضافة مدرس إلى السجل</span>
+              </h4>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="tchCancelEditBtn" onclick="cancelTeacherEdit()" class="hidden text-[11px] font-bold text-stone-600 hover:text-ink bg-white border border-stone-300 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3 h-3" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  <span data-i18n="attCancelBtn">إلغاء التعديل</span>
+                </button>
+                <button type="button" id="tchMobileCloseBtn" onclick="toggleMobileTeacherForm(false)" class="mobile-form-close-btn text-[11px] font-bold text-stone-600 hover:text-ink bg-white border border-stone-300 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3 h-3" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  <span>إغلاق</span>
+                </button>
+              </div>
+            </div>
+            <form onsubmit="handleManualTeacherSubmit(event)" class="space-y-2">
+              <input type="hidden" id="tchOriginalIdInput" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="teacherIdFieldLabel">رقم هوية المدرس *</label>
+                  <input type="text" id="tchIdInput" required dir="ltr" placeholder="900100200" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-editorial" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="teacherNameFieldLabel">اسم المدرس *</label>
+                  <input type="text" id="tchNameInput" required placeholder="مثال: أ. منى" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1" data-i18n="teacherSubjectFieldLabel">المادة الدراسية *</label>
+                  <input type="text" id="tchSubjectInput" required placeholder="مثال: عربي" class="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-bold text-stone-600 mb-1.5" data-i18n="teacherGradesFieldLabel">الصفوف المسندة *</label>
+                  <div id="tchGradesCheckboxes" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5">
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الأول" class="accent-editorial rounded" /><span>الأول</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الثاني" class="accent-editorial rounded" /><span>الثاني</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الثالث" class="accent-editorial rounded" /><span>الثالث</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الرابع" class="accent-editorial rounded" /><span>الرابع</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الخامس" class="accent-editorial rounded" /><span>الخامس</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="السادس" class="accent-editorial rounded" /><span>السادس</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="السابع" class="accent-editorial rounded" /><span>السابع</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الثامن" class="accent-editorial rounded" /><span>الثامن</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="التاسع" class="accent-editorial rounded" /><span>التاسع</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="العاشر" class="accent-editorial rounded" /><span>العاشر</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الحادي عشر" class="accent-editorial rounded" /><span>الحادي عشر</span></label>
+                    <label class="flex items-center gap-1.5 bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer hover:border-editorial transition"><input type="checkbox" name="tchGradeOption" value="الثاني عشر" class="accent-editorial rounded" /><span>الثاني عشر</span></label>
+                  </div>
+                </div>
+                <button type="submit" class="bg-editorial hover:bg-red-900 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1 shrink-0 cursor-pointer h-[32px]">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  <span id="tchSubmitBtnText" data-i18n="attAddBtn">إضافة</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-paper border border-stone-200 rounded-xl px-3 py-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="teachersSearchInput" oninput="renderRegisteredTeachersList()" placeholder="ابحث برقم الهوية أو اسم المدرس أو المادة..." class="w-full bg-white border border-stone-300 rounded-lg pr-8 pl-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-editorial" />
+            </div>
+            <span id="teachersTotalBadge" class="text-[11px] font-bold bg-stone-200 text-stone-700 px-2.5 py-1 rounded-full">0 مدرس</span>
+          </div>
+
+          <div id="registeredTeachersList" class="flex flex-col gap-2 max-h-[42vh] overflow-y-auto pl-1"></div>
+        </div>
+
+        <!-- TAB 3: ADMIN PASSWORD SETTINGS -->
+        <div id="registrySecurityPanel" class="hidden p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+          <div class="max-w-md mx-auto bg-stone-50 border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-editorial/10 text-editorial flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-ink" data-i18n="changeAdminPassHeading">تغيير كلمة مرور الإدارة</h4>
+                <p class="text-[11px] text-stone-500" data-i18n="changeAdminPassSub">كلمة المرور الافتراضية هي 123456</p>
+              </div>
+            </div>
+            <form onsubmit="handleChangeAdminPasswordSubmit(event)" class="space-y-3">
+              <div>
+                <label for="newAdminPassInput" class="block text-xs font-bold text-ink mb-1" data-i18n="newAdminPassLabel">كلمة المرور الجديدة *</label>
+                <input type="password" id="newAdminPassInput" required minlength="4" placeholder="••••••••" class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-editorial" />
+              </div>
+              <div>
+                <label for="confirmAdminPassInput" class="block text-xs font-bold text-ink mb-1" data-i18n="confirmAdminPassLabel">تأكيد كلمة المرور الجديدة *</label>
+                <input type="password" id="confirmAdminPassInput" required minlength="4" placeholder="••••••••" class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-editorial" />
+              </div>
+              <div class="flex justify-end pt-1">
+                <button type="submit" class="bg-editorial hover:bg-red-900 text-white font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer" data-i18n="saveNewPassBtn">حفظ كلمة المرور</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 10: ADMIN LOGIN (دخول الإدارة - Password Only)      -->
+  <!-- ========================================================= -->
+  <div id="adminLoginModal" class="fixed inset-0 z-[80] hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-stone-200">
+        <div class="bg-ink text-white px-5 py-4 flex items-center justify-between">
+          <h3 class="font-sans text-lg font-bold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4 text-gold" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="adminLoginTitle">دخول الإدارة</span>
+          </h3>
+          <button type="button" onclick="closeAdminLoginModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+        <form onsubmit="handleAdminLoginSubmit(event)" class="p-5 sm:p-6 space-y-4">
+          <div id="adminLoginError" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-3.5 py-2.5 rounded-xl"></div>
+          <div>
+            <label for="adminPasswordInput" class="block text-xs font-bold text-ink mb-1" data-i18n="adminPassLabel">كلمة المرور</label>
+            <input type="password" id="adminPasswordInput" required placeholder="••••••••" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-center font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-editorial" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+            <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-bold cursor-pointer" data-i18n="closeBtn">إغلاق</button>
+            <button type="submit" id="adminLoginSubmitBtn" class="bg-editorial hover:bg-red-900 text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer" data-i18n="adminLoginSubmit">دخول</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: FULL-SCREEN ATTACHMENT PREVIEW (z-[60])          -->
+  <!-- ========================================================= -->
+  <div id="attachmentPreviewModal" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-sm flex flex-col">
+    <div class="bg-ink text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-stone-700 shrink-0">
+      <span id="attPreviewTitle" class="font-bold text-xs sm:text-sm truncate">معاينة الملف</span>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a id="attPreviewExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-gold hover:underline text-xs font-semibold" data-i18n="attOpenExternal">فتح في نافذة جديدة</a>
+        <div id="attPreviewAdminActions" class="hidden items-center gap-1.5">
+          <button type="button" onclick="editActivePreviewAttachment()" class="att-action-btn rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center justify-center transition cursor-pointer" title="تعديل" aria-label="تعديل">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+          </button>
+          <button type="button" id="attPreviewHideBtn" onclick="toggleActivePreviewAttachmentHidden()" class="att-action-btn rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center justify-center transition cursor-pointer" title="إخفاء عن الزوار" aria-label="إخفاء عن الزوار">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+          </button>
+          <button type="button" onclick="deleteActivePreviewAttachment()" class="att-action-btn rounded-lg bg-white/10 hover:bg-red-600 text-red-200 hover:text-white border border-red-400/40 flex items-center justify-center transition cursor-pointer" title="حذف" aria-label="حذف">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </button>
+        </div>
+        <button type="button" onclick="closeAttachmentPreview()" class="bg-white/10 hover:bg-white/20 text-white rounded-xl px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span data-i18n="closeBtn">إغلاق</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 p-2 sm:p-4 overflow-hidden">
+      <div class="relative w-full h-full">
+        <iframe id="attPreviewIframe" src="" class="w-full h-full rounded-xl bg-white border border-stone-700" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <div id="attPreviewFallbackBox" class="hidden w-full h-full rounded-xl bg-paper border border-stone-300 flex flex-col items-center justify-center p-6 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-editorial/10 text-editorial flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+          </div>
+          <div class="max-w-md space-y-1.5">
+            <h4 id="attFallbackHeading" class="text-base sm:text-lg font-extrabold text-ink"></h4>
+            <p id="attFallbackDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed"></p>
+          </div>
+          <a id="attFallbackOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-editorial hover:bg-red-900 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 shadow transition">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+            <span data-i18n="attOpenExternal">فتح في نافذة جديدة</span>
+          </a>
+        </div>
+        <div style="position: absolute; top: 0; right: 0; width: 52px; height: 52px; z-index: 20; background: transparent;" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 11: EXAM ATTENDANCE TRACKER                         -->
+  <!-- ========================================================= -->
+  <div id="examAttendanceModal" class="fixed inset-0 z-[78] hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden border border-stone-200 flex flex-col">
+        <div class="bg-ink text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-stone-800">
+          <div class="min-w-0">
+            <h3 class="font-sans text-base sm:text-lg font-bold truncate" data-i18n="attendanceModalTitle">متابعة حضور الاختبار الإلكتروني</h3>
+            <p id="attendanceExamSubtitle" class="text-[11px] text-stone-300 truncate"></p>
+          </div>
+          <button type="button" onclick="closeExamAttendanceModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-i18n="closeBtn">إغلاق</span>
+          </button>
+        </div>
+        <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-paper border border-stone-200 rounded-xl p-2.5 text-center">
+              <div id="attStatsTotalStudents" class="text-lg font-extrabold text-ink">0</div>
+              <div class="text-[11px] font-bold text-stone-600" data-i18n="attTotalEligible">إجمالي طلاب الصف</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+              <div id="attStatsTakenCount" class="text-lg font-extrabold text-emerald-700">0</div>
+              <div class="text-[11px] font-bold text-emerald-800" data-i18n="attTakenLabel">تقدموا للاختبار</div>
+            </div>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-2.5 text-center">
+              <div id="attStatsMissedCount" class="text-lg font-extrabold text-red-700">0</div>
+              <div class="text-[11px] font-bold text-red-800" data-i18n="attMissedLabel">لم يتقدموا بعد</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="attFilterAllBtn" onclick="setExamAttendanceFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ink text-white transition cursor-pointer" data-i18n="attFilterAll">الكل</button>
+            <button type="button" id="attFilterTakenBtn" onclick="setExamAttendanceFilter('taken')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer" data-i18n="attTakenLabel">تقدموا للاختبار</button>
+            <button type="button" id="attFilterMissedBtn" onclick="setExamAttendanceFilter('missed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer" data-i18n="attMissedLabel">لم يتقدموا بعد</button>
+          </div>
+          <div id="examAttendanceList" class="flex flex-col gap-2 max-h-[45vh] overflow-y-auto pl-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 12: UNIFIED CUSTOM CONFIRMATION MODAL (z-[95])      -->
+  <!-- ========================================================= -->
+  <div id="customConfirmModal" class="fixed inset-0 z-[95] hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-stone-200 font-sans">
+        <div class="bg-ink text-white px-5 py-3.5 flex items-center justify-between border-b border-stone-800">
+          <h3 id="customConfirmTitle" class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <span id="customConfirmHeaderIcon" class="w-7 h-7 rounded-lg bg-editorial/20 text-gold flex items-center justify-center shrink-0"></span>
+            <span id="customConfirmTitleText">تأكيد الإجراء</span>
+          </h3>
+          <button type="button" onclick="closeCustomConfirmModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" aria-label="إغلاق">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="bg-paper border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+            <div id="customConfirmBodyIcon" class="w-10 h-10 rounded-xl bg-editorial/10 text-editorial flex items-center justify-center shrink-0 mt-0.5"></div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <p id="customConfirmMessage" class="text-sm font-bold text-ink leading-relaxed"></p>
+              <p id="customConfirmSubMessage" class="text-xs text-stone-500 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2.5 pt-1">
+            <button type="button" id="customConfirmCancelBtn" onclick="closeCustomConfirmModal()" class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+              إلغاء الأمر
+            </button>
+            <button type="button" id="customConfirmActionBtn" onclick="executeCustomConfirmAction()" class="px-5 py-2 rounded-xl bg-editorial hover:bg-red-900 text-white text-xs sm:text-sm font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+              <span id="customConfirmActionText">تأكيد الحذف</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modular Application Scripts -->
+  <script type="module" src="js/firebase-config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

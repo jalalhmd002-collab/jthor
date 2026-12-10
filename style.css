@@ -1,0 +1,352 @@
+/* Exclusive Masthead Title Font: GE SS TV Bold with local & fallback support */
+@font-face {
+  font-family: 'GE SS TV Bold';
+  src: local('GE SS TV Bold'), local('GE-SS-TV-Bold'), local('GE SS Two Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GE SS Two';
+  src: local('GE SS Two Bold'), local('GE SS Two'), local('GE-SS-Two-Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Custom Newspaper & Ticker Animations */
+body {
+  background-color: #FAF8F5;
+  color: #1A1918;
+  overflow-x: hidden;
+}
+
+.newspaper-border {
+  border-bottom: 3px double #1A1918;
+}
+
+.ticker-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-move {
+  display: inline-flex;
+  width: max-content;
+  animation: ticker-rtl 68s linear infinite;
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+html[dir="ltr"] .ticker-move {
+  animation: ticker-ltr 68s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-move {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-rtl {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(50%); }
+}
+
+@keyframes ticker-ltr {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Smooth modal transitions */
+.modal-backdrop {
+  transition: opacity 0.25s ease;
+}
+
+/* Study Attachments POS-inspired 12px scrollbar & uniform 34x34px action buttons */
+#attachmentsList,
+#registeredStudentsList,
+#registeredTeachersList,
+#examAttendanceList {
+  scrollbar-width: auto;
+  scrollbar-color: #a8a29e #f5f5f4;
+}
+
+#attachmentsList::-webkit-scrollbar,
+#registeredStudentsList::-webkit-scrollbar,
+#registeredTeachersList::-webkit-scrollbar,
+#examAttendanceList::-webkit-scrollbar {
+  width: 12px;
+}
+
+#attachmentsList::-webkit-scrollbar-track,
+#registeredStudentsList::-webkit-scrollbar-track,
+#registeredTeachersList::-webkit-scrollbar-track,
+#examAttendanceList::-webkit-scrollbar-track {
+  background: #f5f5f4;
+  border-radius: 9999px;
+}
+
+#attachmentsList::-webkit-scrollbar-thumb,
+#registeredStudentsList::-webkit-scrollbar-thumb,
+#registeredTeachersList::-webkit-scrollbar-thumb,
+#examAttendanceList::-webkit-scrollbar-thumb {
+  background-color: #a8a29e;
+  border-radius: 9999px;
+  border: 2px solid #f5f5f4;
+}
+
+#attachmentsList::-webkit-scrollbar-thumb:hover,
+#registeredStudentsList::-webkit-scrollbar-thumb:hover,
+#registeredTeachersList::-webkit-scrollbar-thumb:hover,
+#examAttendanceList::-webkit-scrollbar-thumb:hover {
+  background-color: #78716c;
+}
+
+.att-action-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+/* Warm Charcoal-Brown Dark Theme (Obsidian Umber #0D0B0A, Dark Espresso #161311, Elevated #1F1B18, Border #2A2521, Amber #D97736) */
+html.dark-theme body {
+  background-color: #0D0B0A;
+  color: #F5EFEA;
+}
+
+html.dark-theme .newspaper-border {
+  border-bottom-color: #2A2521;
+}
+
+html.dark-theme header,
+html.dark-theme nav,
+html.dark-theme .bg-white {
+  background-color: #161311 !important;
+  color: #F5EFEA;
+}
+
+html.dark-theme .bg-paper {
+  background-color: #0D0B0A !important;
+}
+
+html.dark-theme .bg-stone-50,
+html.dark-theme .bg-stone-100,
+html.dark-theme .bg-stone-100\/80 {
+  background-color: #1F1B18 !important;
+}
+
+html.dark-theme .bg-stone-200 {
+  background-color: #26211D !important;
+}
+
+html.dark-theme .bg-ink {
+  background-color: #0D0B0A !important;
+}
+
+html.dark-theme .text-ink,
+html.dark-theme .text-stone-800 {
+  color: #F5EFEA !important;
+}
+
+html.dark-theme .text-stone-700,
+html.dark-theme .text-stone-600 {
+  color: #D6C9BE !important;
+}
+
+html.dark-theme .text-stone-500,
+html.dark-theme .text-stone-400 {
+  color: #A8988B !important;
+}
+
+html.dark-theme .border-stone-100,
+html.dark-theme .border-stone-200,
+html.dark-theme .border-stone-300,
+html.dark-theme .border-ink {
+  border-color: #2A2521 !important;
+}
+
+html.dark-theme .text-gold,
+html.dark-theme .text-amber-700,
+html.dark-theme .text-amber-800 {
+  color: #D97736 !important;
+}
+
+html.dark-theme .bg-amber-50,
+html.dark-theme .bg-amber-100 {
+  background-color: #3A271B !important;
+  border-color: #694127 !important;
+}
+
+html.dark-theme .bg-sky-50 {
+  background-color: #242E36 !important;
+  border-color: #384957 !important;
+}
+
+html.dark-theme .text-sky-700,
+html.dark-theme .text-sky-900 {
+  color: #93C5FD !important;
+}
+
+html.dark-theme .bg-emerald-50 {
+  background-color: #1F3027 !important;
+  border-color: #2F4F3E !important;
+}
+
+html.dark-theme .text-emerald-700,
+html.dark-theme .text-emerald-800 {
+  color: #6EE7B7 !important;
+}
+
+html.dark-theme .bg-red-50 {
+  background-color: #361D1C !important;
+  border-color: #5C2C2A !important;
+}
+
+html.dark-theme .text-red-700,
+html.dark-theme .text-red-800 {
+  color: #FCA5A5 !important;
+}
+
+html.dark-theme .text-editorial {
+  color: #E58A4E !important;
+}
+
+html.dark-theme .bg-editorial {
+  background-color: #D97736 !important;
+  color: #FFFFFF !important;
+}
+
+html.dark-theme .bg-editorial:hover {
+  background-color: #C26527 !important;
+}
+
+html.dark-theme .bg-editorial\/10 {
+  background-color: rgba(217, 119, 54, 0.16) !important;
+}
+
+html.dark-theme .border-editorial\/20,
+html.dark-theme .border-editorial\/25,
+html.dark-theme .border-editorial\/40 {
+  border-color: rgba(217, 119, 54, 0.35) !important;
+}
+
+html.dark-theme #heroPortalCard {
+  background: linear-gradient(145deg, #161311 0%, #120F0D 100%) !important;
+  border-color: rgba(217, 119, 54, 0.45) !important;
+  color: #F5EFEA !important;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark-theme #heroPortalCard .portal-title {
+  color: #F5EFEA !important;
+}
+
+html.dark-theme #heroPortalCard .portal-subtext {
+  color: #E7DDD4 !important;
+}
+
+html.dark-theme #heroPortalCard .portal-icon-box {
+  background-color: rgba(217, 119, 54, 0.18) !important;
+  border-color: rgba(217, 119, 54, 0.45) !important;
+  color: #F29B5E !important;
+}
+
+html.dark-theme #heroPortalCard input {
+  background-color: #1F1B18 !important;
+  color: #F5EFEA !important;
+  border-color: rgba(217, 119, 54, 0.4) !important;
+}
+
+html.dark-theme #heroPortalCard input::placeholder {
+  color: #B8A89B !important;
+}
+
+html.dark-theme input,
+html.dark-theme select,
+html.dark-theme textarea {
+  background-color: #1F1B18 !important;
+  color: #F5EFEA !important;
+  border-color: #2A2521 !important;
+}
+
+html.dark-theme input::placeholder,
+html.dark-theme textarea::placeholder {
+  color: #968578 !important;
+}
+
+html.dark-theme .cat-btn.active {
+  background-color: #D97736 !important;
+  color: #FFFFFF !important;
+}
+
+html.dark-theme .cat-btn:not(.active):hover,
+html.dark-theme .hover\:bg-stone-100:hover,
+html.dark-theme .hover\:bg-stone-200:hover {
+  background-color: #26211D !important;
+}
+
+html.dark-theme #attachmentsList,
+html.dark-theme #registeredStudentsList,
+html.dark-theme #registeredTeachersList,
+html.dark-theme #examAttendanceList {
+  scrollbar-color: #3D352E #161311;
+}
+
+html.dark-theme #attachmentsList::-webkit-scrollbar-track,
+html.dark-theme #registeredStudentsList::-webkit-scrollbar-track,
+html.dark-theme #registeredTeachersList::-webkit-scrollbar-track,
+html.dark-theme #examAttendanceList::-webkit-scrollbar-track {
+  background: #161311;
+}
+
+html.dark-theme #attachmentsList::-webkit-scrollbar-thumb,
+html.dark-theme #registeredStudentsList::-webkit-scrollbar-thumb,
+html.dark-theme #registeredTeachersList::-webkit-scrollbar-thumb,
+html.dark-theme #examAttendanceList::-webkit-scrollbar-thumb {
+  background-color: #3D352E;
+  border-color: #161311;
+}
+
+@media (max-width: 767px) {
+  #heroPortalCard {
+    display: flex !important;
+    width: 100%;
+  }
+}
+
+/* Mobile-collapsible Add Student / Add Teacher registry forms */
+@media (min-width: 769px) {
+  .mobile-form-toggle-btn,
+  .mobile-form-close-btn {
+    display: none !important;
+  }
+  .mobile-collapsible-form {
+    display: block !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-collapsible-form:not(.is-expanded) {
+    display: none !important;
+  }
+  .mobile-collapsible-form.is-expanded {
+    display: block !important;
+  }
+  .mobile-form-toggle-btn.is-hidden {
+    display: none !important;
+  }
+}
+
+/* Dark translucent glass badge for card media count/type overlays */
+.media-glass-badge {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
